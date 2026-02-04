@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Expertise & Collaboration | Capulet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'EB Garamond', Georgia, serif; }
+    input, textarea, button { font-family: 'EB Garamond', Georgia, serif; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a1a1a1; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+    const colors = {
+      primary: '#1a365d',
+      secondary: '#c53030',
+      accent: '#ed8936',
+      background: '#f7fafc',
+      white: '#ffffff',
+      purple: '#805ad5',
+      green: '#38a169',
+      yellow: '#d69e2e',
+    };
+
+    const KSMSelfAssessment = () => {
+      const [currentSection, setCurrentSection] = useState(0);
+      const [formData, setFormData] = useState({
+        name: '',
+        jobTitle: '',
+        team: '',
+        teamOther: '',
+        tenure: '',
+        developmentSkills: {},
+        marcommsSkills: {},
+        developmentOther: '',
+        marcommsOther: '',
+        goToForHelp: '',
+        comesToYou: '',
+        workMoreClosely: '',
+        singlePointOfFailure: '',
+        developAreas: '',
+        newAreasToLearn: '',
+        needSupport: '',
+        learningPreferences: [],
+        additionalComments: '',
+      });
+
+      const [customDevelopmentAreas, setCustomDevelopmentAreas] = useState([]);
+      const [customMarcommsAreas, setCustomMarcommsAreas] = useState([]);
+      const [newAreaInput, setNewAreaInput] = useState('');
+
+      const sections = [
+        { id: 'welcome', title: 'Welcome', icon: '👋' },
+        { id: 'about', title: 'About You', icon: '👤' },
+        { id: 'development', title: 'Development', icon: '💝' },
+        { id: 'marcomms', title: 'MarComms', icon: '📣' },
+        { id: 'collaboration', title: 'Collaboration', icon: '🔗' },
+        { id: 'growth', title: 'Growth', icon: '🌱' },
+        { id: 'complete', title: 'Complete', icon: '✓' },
+      ];
+
+      // Real work areas from the KSM spreadsheet
+      const developmentAreas = [
+        'Annual goal setting',
+        'Drafting donor journey(s)',
+        'Workload assignment',
+        'Research (tools, past campaigns, best practices, etc.)',
+        'Campaign budgeting (what\'s the ROI on each campaign)',
+        'Negotiating with and managing vendors (ie: printers)',
+        'Producing campaign briefs',
+        'Reviewing, editing and approving content drafts',
+        'Data hygiene',
+        'Develop cases for support',
+        'Develop corporate sponsorship opportunities',
+        'Writing grant applications',
+        'Managing Raiser\'s Edge',
+        'Designing incentives for individual fundraisers',
+        'Owning Rotary Club relationship',
+        'Managing volunteers',
+        'Owning relationships w/ leadership and legacy donors',
+        'Manage Quebec directive',
+        'Championing fundraising stewardship on the board',
+        'People (staff) management',
+        'Budget management / financial tracking',
+        'Data analysis & reporting',
+      ];
+
+      const marcommsAreas = [
+        'Digital strategy',
+        'Developing key messages for campaigns / brand',
+        'Producing campaign / content briefs',
+        'Copywriting',
+        'Graphic design',
+        'Website updating and maintenance',
+        'Social media content creation',
+        'Social media community management',
+        'Manage Quebec comms',
+        'Build and manage campaigns in Engaging Networks',
+        'Reviewing, editing and approving content',
+        'Running lead generation campaigns',
+        'Setting up and managing digital ads',
+        'Reporting on social media and digital ad metrics',
+        'Building donation pages',
+        'People (staff) management',
+        'Budget management / financial tracking',
+        'Data analysis & reporting',
+      ];
+
+      const learningOptions = [
+        'Learning by doing / hands-on practice',
+        'Shadowing or working alongside a colleague',
+        'Formal training or courses',
+        'Written guides, templates, or documentation',
+        'Video tutorials',
+        'One-on-one coaching or mentoring',
+      ];
+
+      const updateFormData = (field, value) => {
+        setFormData(prev => ({ ...prev, [field]: value }));
+      };
+
+      const updateSkill = (skillKey, skill, level) => {
+        setFormData(prev => ({
+          ...prev,
+          [skillKey]: {
+            ...prev[skillKey],
+            [skill]: prev[skillKey][skill] === level ? null : level,
+          },
+        }));
+      };
+
+      const toggleLearningPreference = (pref) => {
+        setFormData(prev => ({
+          ...prev,
+          learningPreferences: prev.learningPreferences.includes(pref)
+            ? prev.learningPreferences.filter(p => p !== pref)
+            : [...prev.learningPreferences, pref],
+        }));
+      };
+
+      const addCustomArea = (type, value) => {
+        if (!value.trim()) return;
+        if (type === 'development' && customDevelopmentAreas.length < 8) {
+          setCustomDevelopmentAreas(prev => [...prev, value.trim()]);
+        } else if (type === 'marcomms' && customMarcommsAreas.length < 8) {
+          setCustomMarcommsAreas(prev => [...prev, value.trim()]);
+        }
+      };
+
+      const removeCustomArea = (type, index) => {
+        if (type === 'development') {
+          setCustomDevelopmentAreas(prev => prev.filter((_, i) => i !== index));
+        } else if (type === 'marcomms') {
+          setCustomMarcommsAreas(prev => prev.filter((_, i) => i !== index));
+        }
+      };
+
+      const progress = Math.round((currentSection / (sections.length - 1)) * 100);
+
+      const ProficiencyButton = ({ level, selected, onClick }) => {
+        const config = {
+          purple: { bg: '#805ad5', label: 'Expert', icon: '⭐' },
+          green: { bg: '#38a169', label: 'Capable', icon: '✓' },
+          yellow: { bg: '#d69e2e', label: 'Learning', icon: '📚' },
+        };
+        const { bg, label, icon } = config[level];
+
+        return (
+          <button
+            onClick={onClick}
+            style={{
+              padding: '8px 14px',
+              borderRadius: '0',
+              border: selected ? `3px solid ${bg}` : '2px solid #e2e8f0',
+              backgroundColor: selected ? bg : 'white',
+              color: selected ? 'white' : '#4a5568',
+              fontSize: '17px',
+              fontWeight: selected ? '600' : '400',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+          >
+            <span>{icon}</span>
+            <span>{label}</span>
+          </button>
+        );
+      };
+
+      const SkillRow = ({ skill, skillKey }) => {
+        const currentLevel = formData[skillKey][skill];
+        const isActive = currentLevel !== undefined && currentLevel !== null;
+
+        return (
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            padding: '14px 16px',
+            backgroundColor: isActive ? '#f0fff4' : 'white',
+            borderRadius: '0',
+            marginBottom: '8px',
+            border: isActive ? '2px solid #38a169' : '1px solid #e2e8f0',
+            transition: 'all 0.2s ease',
+            flexWrap: 'wrap',
+            gap: '10px',
+          }}>
+            <div style={{ flex: '1 1 200px', minWidth: '200px' }}>
+              <span style={{
+                fontSize: '17px',
+                color: '#2d3748',
+                fontWeight: isActive ? '500' : '400',
+              }}>
+                {skill}
+              </span>
+            </div>
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              {['purple', 'green', 'yellow'].map(level => (
+                <ProficiencyButton
+                  key={level}
+                  level={level}
+                  selected={currentLevel === level}
+                  onClick={() => updateSkill(skillKey, skill, level)}
+                />
+              ))}
+            </div>
+          </div>
+        );
+      };
+
+      const NavigationButtons = () => (
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          marginTop: '32px',
+          paddingTop: '20px',
+          borderTop: '1px solid #e2e8f0',
+        }}>
+          <button
+            onClick={() => setCurrentSection(prev => Math.max(0, prev - 1))}
+            disabled={currentSection === 0}
+            style={{
+              padding: '12px 24px',
+              borderRadius: '0',
+              border: '2px solid #cbd5e0',
+              backgroundColor: 'white',
+              color: '#4a5568',
+              fontSize: '17px',
+              fontWeight: '500',
+              cursor: currentSection === 0 ? 'not-allowed' : 'pointer',
+              opacity: currentSection === 0 ? 0.5 : 1,
+            }}
+          >
+            ← Previous
+          </button>
+          <button
+            onClick={() => setCurrentSection(prev => Math.min(sections.length - 1, prev + 1))}
+            style={{
+              padding: '12px 24px',
+              borderRadius: '0',
+              border: 'none',
+              backgroundColor: colors.primary,
+              color: 'white',
+              fontSize: '17px',
+              fontWeight: '500',
+              cursor: 'pointer',
+            }}
+          >
+            {currentSection === sections.length - 2 ? 'Submit' : 'Continue →'}
+          </button>
+        </div>
+      );
+
+      const renderWelcome = () => (
+        <div style={{ textAlign: 'center', padding: '30px 15px' }}>
+          <div style={{ fontSize: '57px', marginBottom: '20px' }}>📊</div>
+          <h2 style={{ fontSize: '27px', color: colors.primary, marginBottom: '12px', fontWeight: '600' }}>
+            Team Expertise and Collaboration
+          </h2>
+          <h3 style={{ fontSize: '19px', color: '#4a5568', marginBottom: '28px', fontWeight: '400' }}>
+            "It's All About You!" Questionnaire
+          </h3>
+
+          {/* Welcome Video Placeholder */}
+          <div style={{
+            maxWidth: '550px',
+            margin: '0 auto 28px',
+            borderRadius: '0',
+            overflow: 'hidden',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+          }}>
+            <div style={{
+              backgroundColor: '#1a202c',
+              aspectRatio: '16/9',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              position: 'relative',
+            }}>
+              {/* Play Button */}
+              <div style={{
+                width: '80px',
+                height: '80px',
+                borderRadius: '0',
+                backgroundColor: 'rgba(255,255,255,0.9)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
+                marginBottom: '16px',
+              }}>
+                <div style={{
+                  width: 0,
+                  height: 0,
+                  borderTop: '18px solid transparent',
+                  borderBottom: '18px solid transparent',
+                  borderLeft: '30px solid #1a365d',
+                  marginLeft: '6px',
+                }} />
+              </div>
+              <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '17px', margin: 0 }}>
+                Welcome message from Capulet
+              </p>
+              <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '17px', marginTop: '4px' }}>
+                2:30
+              </p>
+            </div>
+            {/* Video Progress Bar */}
+            <div style={{
+              backgroundColor: '#2d3748',
+              padding: '12px 16px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+            }}>
+              <span style={{ color: 'white', fontSize: '17px' }}>0:00</span>
+              <div style={{
+                flex: 1,
+                height: '4px',
+                backgroundColor: '#4a5568',
+                borderRadius: '2px',
+              }}>
+                <div style={{
+                  width: '0%',
+                  height: '100%',
+                  backgroundColor: colors.secondary,
+                  borderRadius: '2px',
+                }} />
+              </div>
+              <span style={{ color: 'white', fontSize: '17px' }}>2:30</span>
+            </div>
+          </div>
+
+          <div style={{
+            backgroundColor: 'rgba(74, 151, 210, 0.15)',
+            padding: '20px',
+            borderRadius: '0',
+            maxWidth: '550px',
+            margin: '0 auto 28px',
+            textAlign: 'left',
+          }}>
+            <p style={{ fontSize: '17px', color: '#2c5282', lineHeight: '1.6', marginBottom: '14px' }}>
+              Thank you for taking 20 minutes to think through and document your daily work at Cystic Fibrosis Canada. <strong>You're a valued part of the team!</strong> This exercise is part of a joint project between Development and MarComms to:
+            </p>
+            <ul style={{ fontSize: '17px', color: '#2c5282', lineHeight: '1.8', marginLeft: '18px' }}>
+              <li>Highlight existing expertise</li>
+              <li>Discover where expertise overlaps on teams</li>
+              <li>Identify gaps needing support</li>
+              <li>Support your professional development</li>
+            </ul>
+            <p style={{ fontSize: '17px', color: '#2c5282', lineHeight: '1.6', marginTop: '14px' }}>
+              We hope this will be interesting, fun and a chance for you to reflect on your day-to-day work and overall career trajectory.
+            </p>
+          </div>
+
+          <div style={{
+            backgroundColor: '#faf5ff',
+            padding: '20px',
+            borderRadius: '0',
+            maxWidth: '550px',
+            margin: '0 auto',
+          }}>
+            <h4 style={{ fontSize: '17px', color: '#553c9a', marginBottom: '14px', fontWeight: '600' }}>
+              Experience Ratings
+            </h4>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {[
+                { bg: colors.purple, icon: '⭐', label: 'Expert', desc: "You're the go-to person; you set the standard on your team for this task" },
+                { bg: colors.green, icon: '✓', label: 'Capable', desc: "Work independently; I know what's expected for this task" },
+                { bg: colors.yellow, icon: '📚', label: 'Learning', desc: "Still developing; I'm growing my capability" },
+              ].map(item => (
+                <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span style={{
+                    backgroundColor: item.bg,
+                    color: 'white',
+                    padding: '5px 14px',
+                    borderRadius: '0',
+                    fontSize: '17px',
+                    fontWeight: '600',
+                    minWidth: '85px',
+                    textAlign: 'center',
+                  }}>{item.icon} {item.label}</span>
+                  <span style={{ fontSize: '17px', color: '#4a5568' }}>{item.desc}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <p style={{ marginTop: '24px', fontSize: '17px', color: '#718096', fontStyle: 'italic' }}>
+            Takes approximately 20 minutes
+          </p>
+        </div>
+      );
+
+      const renderAboutYou = () => (
+        <div>
+          <h2 style={{ fontSize: '23px', color: colors.primary, marginBottom: '6px' }}>About You</h2>
+          <p style={{ color: '#718096', marginBottom: '28px', fontSize: '17px' }}>
+            Tell us a bit about yourself.
+          </p>
+
+          <div style={{ marginBottom: '22px' }}>
+            <label style={{ display: 'block', fontSize: '17px', fontWeight: '500', color: '#4a5568', marginBottom: '6px' }}>
+              Your name
+            </label>
+            <input
+              type="text"
+              value={formData.name}
+              onChange={(e) => updateFormData('name', e.target.value)}
+              placeholder="Enter your full name"
+              style={{
+                width: '100%',
+                padding: '12px 14px',
+                borderRadius: '0',
+                border: '2px solid #e2e8f0',
+                fontSize: '17px',
+                outline: 'none',
+              }}
+            />
+          </div>
+
+          <div style={{ marginBottom: '22px' }}>
+            <label style={{ display: 'block', fontSize: '17px', fontWeight: '500', color: '#4a5568', marginBottom: '6px' }}>
+              Your job title
+            </label>
+            <input
+              type="text"
+              value={formData.jobTitle}
+              onChange={(e) => updateFormData('jobTitle', e.target.value)}
+              placeholder="Enter your current job title"
+              style={{
+                width: '100%',
+                padding: '12px 14px',
+                borderRadius: '0',
+                border: '2px solid #e2e8f0',
+                fontSize: '17px',
+                outline: 'none',
+              }}
+            />
+          </div>
+
+          <div style={{ marginBottom: '22px' }}>
+            <label style={{ display: 'block', fontSize: '17px', fontWeight: '500', color: '#4a5568', marginBottom: '10px' }}>
+              Which team are you part of?
+            </label>
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              {['Development', 'Marketing/Comms'].map(team => (
+                <button
+                  key={team}
+                  onClick={() => updateFormData('team', team)}
+                  style={{
+                    padding: '10px 20px',
+                    borderRadius: '0',
+                    border: formData.team === team ? `2px solid ${colors.primary}` : '2px solid #e2e8f0',
+                    backgroundColor: formData.team === team ? '#ebf8ff' : 'white',
+                    color: formData.team === team ? colors.primary : '#4a5568',
+                    fontSize: '17px',
+                    fontWeight: formData.team === team ? '600' : '400',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {team}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ marginBottom: '22px' }}>
+            <label style={{ display: 'block', fontSize: '17px', fontWeight: '500', color: '#4a5568', marginBottom: '10px' }}>
+              How long in your current role?
+            </label>
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              {['< 1 year', '1–3 years', '3–5 years', '5+ years'].map(tenure => (
+                <button
+                  key={tenure}
+                  onClick={() => updateFormData('tenure', tenure)}
+                  style={{
+                    padding: '10px 20px',
+                    borderRadius: '0',
+                    border: formData.tenure === tenure ? `2px solid ${colors.primary}` : '2px solid #e2e8f0',
+                    backgroundColor: formData.tenure === tenure ? '#ebf8ff' : 'white',
+                    color: formData.tenure === tenure ? colors.primary : '#4a5568',
+                    fontSize: '17px',
+                    fontWeight: formData.tenure === tenure ? '600' : '400',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {tenure}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+
+      const renderSkillsSection = (title, description, skills, skillKey, customAreas, customType) => {
+        const canAddMore = customAreas ? customAreas.length < 8 : false;
+
+        return (
+        <div>
+          <h2 style={{ fontSize: '23px', color: colors.primary, marginBottom: '6px' }}>{title}</h2>
+          <p style={{ color: '#718096', marginBottom: '20px', fontSize: '17px' }}>{description}</p>
+
+          <div style={{
+            backgroundColor: '#fffaf0',
+            padding: '14px 16px',
+            borderRadius: '0',
+            marginBottom: '20px',
+            border: '1px solid #fbd38d',
+          }}>
+            <p style={{ fontSize: '17px', color: '#744210', margin: 0 }}>
+              💡 <strong>Tip:</strong> Only rate areas you work in. Skip others—that's fine!
+            </p>
+          </div>
+
+          <div style={{ marginBottom: '20px' }}>
+            {skills.map(skill => (
+              <SkillRow key={skill} skill={skill} skillKey={skillKey} />
+            ))}
+
+            {/* Custom areas added by user */}
+            {customAreas && customAreas.map((skill, index) => (
+              <div key={`custom-${index}`} style={{
+                display: 'flex',
+                alignItems: 'center',
+                padding: '14px 16px',
+                backgroundColor: formData[skillKey][skill] ? '#f0fff4' : '#f0f9ff',
+                borderRadius: '0',
+                marginBottom: '8px',
+                border: formData[skillKey][skill] ? '2px solid #38a169' : '2px dashed #90cdf4',
+                transition: 'all 0.2s ease',
+                flexWrap: 'wrap',
+                gap: '10px',
+              }}>
+                <div style={{ flex: '1 1 200px', minWidth: '200px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '17px', color: '#2d3748', fontWeight: '500' }}>
+                    {skill}
+                  </span>
+                  <button
+                    onClick={() => removeCustomArea(customType, index)}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: '#e53e3e',
+                      cursor: 'pointer',
+                      fontSize: '17px',
+                      padding: '2px 6px',
+                    }}
+                    title="Remove"
+                  >×</button>
+                </div>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  {['purple', 'green', 'yellow'].map(level => (
+                    <ProficiencyButton
+                      key={level}
+                      level={level}
+                      selected={formData[skillKey][skill] === level}
+                      onClick={() => updateSkill(skillKey, skill, level)}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Add custom work area */}
+          {customType && (
+            <div style={{
+              backgroundColor: '#f7fafc',
+              padding: '16px',
+              borderRadius: '0',
+              border: '1px solid #e2e8f0',
+            }}>
+              <label style={{ display: 'block', fontSize: '17px', fontWeight: '500', color: '#4a5568', marginBottom: '8px' }}>
+                Add a work area not listed above {customAreas && `(${8 - customAreas.length} remaining)`}
+              </label>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  type="text"
+                  value={newAreaInput}
+                  onChange={(e) => setNewAreaInput(e.target.value)}
+                  placeholder="Enter work area name..."
+                  disabled={!canAddMore}
+                  style={{
+                    flex: 1,
+                    padding: '10px 12px',
+                    borderRadius: '0',
+                    border: '2px solid #e2e8f0',
+                    fontSize: '17px',
+                    outline: 'none',
+                    opacity: canAddMore ? 1 : 0.5,
+                  }}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter' && canAddMore) {
+                      addCustomArea(customType, newAreaInput);
+                      setNewAreaInput('');
+                    }
+                  }}
+                />
+                <button
+                  onClick={() => {
+                    if (canAddMore) {
+                      addCustomArea(customType, newAreaInput);
+                      setNewAreaInput('');
+                    }
+                  }}
+                  disabled={!canAddMore || !newAreaInput.trim()}
+                  style={{
+                    padding: '10px 20px',
+                    borderRadius: '0',
+                    border: 'none',
+                    backgroundColor: canAddMore && newAreaInput.trim() ? colors.primary : '#cbd5e0',
+                    color: 'white',
+                    fontSize: '17px',
+                    fontWeight: '500',
+                    cursor: canAddMore && newAreaInput.trim() ? 'pointer' : 'not-allowed',
+                  }}
+                >
+                  + Add
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+      };
+
+      const renderCollaboration = () => (
+        <div>
+          <h2 style={{ fontSize: '23px', color: colors.primary, marginBottom: '6px' }}>
+            Collaboration & Knowledge Sharing
+          </h2>
+          <p style={{ color: '#718096', marginBottom: '28px', fontSize: '17px' }}>
+            Help us understand how knowledge flows across the organization.
+          </p>
+
+          <div style={{ marginBottom: '24px' }}>
+            <label style={{ display: 'block', fontSize: '17px', fontWeight: '500', color: '#2d3748', marginBottom: '8px' }}>
+              Who do you go to for help or information?
+            </label>
+            <textarea
+              value={formData.goToForHelp}
+              onChange={(e) => updateFormData('goToForHelp', e.target.value)}
+              placeholder="e.g., Sarah for brand questions, John for Raiser's Edge help..."
+              style={{
+                width: '100%',
+                padding: '12px 14px',
+                borderRadius: '0',
+                border: '2px solid #e2e8f0',
+                fontSize: '17px',
+                outline: 'none',
+                minHeight: '80px',
+                resize: 'vertical',
+                fontFamily: 'inherit',
+              }}
+            />
+          </div>
+
+          <div style={{ marginBottom: '24px' }}>
+            <label style={{ display: 'block', fontSize: '17px', fontWeight: '500', color: '#2d3748', marginBottom: '8px' }}>
+              Who comes to you for help? What topics?
+            </label>
+            <textarea
+              value={formData.comesToYou}
+              onChange={(e) => updateFormData('comesToYou', e.target.value)}
+              placeholder="e.g., New team members ask about donor journeys..."
+              style={{
+                width: '100%',
+                padding: '12px 14px',
+                borderRadius: '0',
+                border: '2px solid #e2e8f0',
+                fontSize: '17px',
+                outline: 'none',
+                minHeight: '80px',
+                resize: 'vertical',
+                fontFamily: 'inherit',
+              }}
+            />
+          </div>
+
+          <div style={{ marginBottom: '24px' }}>
+            <label style={{ display: 'block', fontSize: '17px', fontWeight: '500', color: '#2d3748', marginBottom: '8px' }}>
+              Who do you think you should be working with more closely (on either team)? Why?
+            </label>
+            <textarea
+              value={formData.workMoreClosely}
+              onChange={(e) => updateFormData('workMoreClosely', e.target.value)}
+              placeholder="e.g., I think working more closely with the events team would help align our messaging..."
+              style={{
+                width: '100%',
+                padding: '12px 14px',
+                borderRadius: '0',
+                border: '2px solid #e2e8f0',
+                fontSize: '17px',
+                outline: 'none',
+                minHeight: '80px',
+                resize: 'vertical',
+                fontFamily: 'inherit',
+              }}
+            />
+          </div>
+
+          <div style={{
+            backgroundColor: '#fff5f5',
+            padding: '18px',
+            borderRadius: '0',
+            border: '1px solid #feb2b2',
+          }}>
+            <label style={{ display: 'block', fontSize: '17px', fontWeight: '500', color: '#c53030', marginBottom: '8px' }}>
+              ⚠️ Are you the only one who knows how to do something?
+            </label>
+            <p style={{ fontSize: '17px', color: '#742a2a', marginBottom: '8px' }}>
+              Helps identify risks if you're away.
+            </p>
+            <textarea
+              value={formData.singlePointOfFailure}
+              onChange={(e) => updateFormData('singlePointOfFailure', e.target.value)}
+              placeholder="e.g., I'm the only one who manages Raiser's Edge exports..."
+              style={{
+                width: '100%',
+                padding: '12px 14px',
+                borderRadius: '0',
+                border: '2px solid #feb2b2',
+                fontSize: '17px',
+                outline: 'none',
+                minHeight: '80px',
+                resize: 'vertical',
+                fontFamily: 'inherit',
+              }}
+            />
+          </div>
+        </div>
+      );
+
+      const renderGrowth = () => (
+        <div>
+          <h2 style={{ fontSize: '23px', color: colors.primary, marginBottom: '6px' }}>
+            Your Growth & Development
+          </h2>
+          <p style={{ color: '#718096', marginBottom: '28px', fontSize: '17px' }}>
+            Help us support your professional development.
+          </p>
+
+          <div style={{ marginBottom: '24px' }}>
+            <label style={{ display: 'block', fontSize: '17px', fontWeight: '500', color: '#2d3748', marginBottom: '8px' }}>
+              What areas would you like to develop?
+            </label>
+            <textarea
+              value={formData.developAreas}
+              onChange={(e) => updateFormData('developAreas', e.target.value)}
+              placeholder="e.g., Move my grant writing from yellow to green..."
+              style={{
+                width: '100%',
+                padding: '12px 14px',
+                borderRadius: '0',
+                border: '2px solid #e2e8f0',
+                fontSize: '17px',
+                outline: 'none',
+                minHeight: '80px',
+                resize: 'vertical',
+                fontFamily: 'inherit',
+              }}
+            />
+          </div>
+
+          <div style={{ marginBottom: '24px' }}>
+            <label style={{ display: 'block', fontSize: '17px', fontWeight: '500', color: '#2d3748', marginBottom: '8px' }}>
+              New areas you'd like to learn (even outside your role)?
+            </label>
+            <textarea
+              value={formData.newAreasToLearn}
+              onChange={(e) => updateFormData('newAreasToLearn', e.target.value)}
+              placeholder="e.g., Interested in learning digital ads..."
+              style={{
+                width: '100%',
+                padding: '12px 14px',
+                borderRadius: '0',
+                border: '2px solid #e2e8f0',
+                fontSize: '17px',
+                outline: 'none',
+                minHeight: '80px',
+                resize: 'vertical',
+                fontFamily: 'inherit',
+              }}
+            />
+          </div>
+
+          <div style={{ marginBottom: '24px' }}>
+            <label style={{ display: 'block', fontSize: '17px', fontWeight: '500', color: '#2d3748', marginBottom: '8px' }}>
+              Where do you need more support?
+            </label>
+            <textarea
+              value={formData.needSupport}
+              onChange={(e) => updateFormData('needSupport', e.target.value)}
+              placeholder="e.g., Clearer processes, more training, backup..."
+              style={{
+                width: '100%',
+                padding: '12px 14px',
+                borderRadius: '0',
+                border: '2px solid #e2e8f0',
+                fontSize: '17px',
+                outline: 'none',
+                minHeight: '80px',
+                resize: 'vertical',
+                fontFamily: 'inherit',
+              }}
+            />
+          </div>
+
+          <div style={{ marginBottom: '24px' }}>
+            <label style={{ display: 'block', fontSize: '17px', fontWeight: '500', color: '#2d3748', marginBottom: '10px' }}>
+              How do you prefer to learn? (select all)
+            </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {learningOptions.map(option => (
+                <button
+                  key={option}
+                  onClick={() => toggleLearningPreference(option)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    padding: '12px 14px',
+                    borderRadius: '0',
+                    border: formData.learningPreferences.includes(option)
+                      ? `2px solid ${colors.primary}`
+                      : '2px solid #e2e8f0',
+                    backgroundColor: formData.learningPreferences.includes(option) ? '#ebf8ff' : 'white',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                  }}
+                >
+                  <span style={{
+                    width: '20px',
+                    height: '20px',
+                    borderRadius: '0',
+                    border: `2px solid ${formData.learningPreferences.includes(option) ? colors.primary : '#cbd5e0'}`,
+                    backgroundColor: formData.learningPreferences.includes(option) ? colors.primary : 'white',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: 'white',
+                    fontSize: '17px',
+                    flexShrink: 0,
+                  }}>
+                    {formData.learningPreferences.includes(option) && '✓'}
+                  </span>
+                  <span style={{
+                    fontSize: '17px',
+                    color: formData.learningPreferences.includes(option) ? colors.primary : '#4a5568',
+                    fontWeight: formData.learningPreferences.includes(option) ? '500' : '400',
+                  }}>
+                    {option}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '17px', fontWeight: '500', color: '#2d3748', marginBottom: '8px' }}>
+              Anything else to share?
+            </label>
+            <textarea
+              value={formData.additionalComments}
+              onChange={(e) => updateFormData('additionalComments', e.target.value)}
+              placeholder="Additional thoughts on collaboration or development..."
+              style={{
+                width: '100%',
+                padding: '12px 14px',
+                borderRadius: '0',
+                border: '2px solid #e2e8f0',
+                fontSize: '17px',
+                outline: 'none',
+                minHeight: '80px',
+                resize: 'vertical',
+                fontFamily: 'inherit',
+              }}
+            />
+          </div>
+        </div>
+      );
+
+      const renderComplete = () => {
+        const totalSkills = Object.keys(formData.developmentSkills).filter(k => formData.developmentSkills[k]).length +
+                            Object.keys(formData.marcommsSkills).filter(k => formData.marcommsSkills[k]).length +
+                            Object.keys(formData.sharedSkills).filter(k => formData.sharedSkills[k]).length;
+
+        return (
+          <div style={{ textAlign: 'center', padding: '30px 15px' }}>
+            <div style={{
+              width: '70px',
+              height: '70px',
+              borderRadius: '0',
+              backgroundColor: '#c6f6d5',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 20px',
+              fontSize: '37px',
+            }}>✓</div>
+            <h2 style={{ fontSize: '27px', color: colors.primary, marginBottom: '14px', fontWeight: '600' }}>
+              Thank You!
+            </h2>
+            <p style={{
+              fontSize: '17px',
+              color: '#4a5568',
+              maxWidth: '450px',
+              margin: '0 auto 28px',
+              lineHeight: '1.6',
+            }}>
+              Your responses will help us understand how teams work together and where we can improve support.
+            </p>
+
+            <div style={{
+              backgroundColor: '#f7fafc',
+              padding: '20px',
+              borderRadius: '0',
+              maxWidth: '350px',
+              margin: '0 auto 28px',
+              textAlign: 'left',
+            }}>
+              <h4 style={{ fontSize: '17px', color: '#718096', marginBottom: '14px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                Submission Summary
+              </h4>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '17px' }}>
+                <span style={{ color: '#4a5568' }}>Name:</span>
+                <span style={{ fontWeight: '500', color: '#2d3748' }}>{formData.name || '—'}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '17px' }}>
+                <span style={{ color: '#4a5568' }}>Team:</span>
+                <span style={{ fontWeight: '500', color: '#2d3748' }}>{formData.team || '—'}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '17px' }}>
+                <span style={{ color: '#4a5568' }}>Skills rated:</span>
+                <span style={{ fontWeight: '500', color: '#2d3748' }}>{totalSkills}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '17px' }}>
+                <span style={{ color: '#4a5568' }}>Learning styles:</span>
+                <span style={{ fontWeight: '500', color: '#2d3748' }}>{formData.learningPreferences.length}</span>
+              </div>
+            </div>
+
+            <div style={{
+              backgroundColor: 'rgba(74, 151, 210, 0.15)',
+              padding: '14px 20px',
+              borderRadius: '0',
+              display: 'inline-block',
+            }}>
+              <p style={{ fontSize: '17px', color: '#2c5282', margin: 0 }}>
+                📧 Results will be compiled into a Team Expertise report.
+              </p>
+            </div>
+          </div>
+        );
+      };
+
+      const renderSection = () => {
+        switch (sections[currentSection].id) {
+          case 'welcome': return renderWelcome();
+          case 'about': return renderAboutYou();
+          case 'development': return renderSkillsSection(
+            'Development Work Areas',
+            'Rate your proficiency in each Development area you work in.',
+            developmentAreas,
+            'developmentSkills',
+            customDevelopmentAreas,
+            'development'
+          );
+          case 'marcomms': return renderSkillsSection(
+            'Marketing & Communications',
+            'Rate your proficiency in each MarComms area.',
+            marcommsAreas,
+            'marcommsSkills',
+            customMarcommsAreas,
+            'marcomms'
+          );
+          case 'collaboration': return renderCollaboration();
+          case 'growth': return renderGrowth();
+          case 'complete': return renderComplete();
+          default: return null;
+        }
+      };
+
+      return (
+        <div style={{
+          minHeight: '100vh',
+          backgroundColor: colors.background,
+        }}>
+          {/* Header */}
+          <header style={{
+            backgroundColor: colors.primary,
+            padding: '14px 20px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '0',
+                backgroundColor: colors.secondary,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'white',
+                fontWeight: '700',
+                fontSize: '17px',
+              }}>C</div>
+              <span style={{ color: 'white', fontSize: '17px', fontWeight: '600' }}>Capulet</span>
+            </div>
+            <span style={{ color: 'rgba(255,255,255,0.8)', fontSize: '17px' }}>
+              Team Expertise & Collaboration
+            </span>
+          </header>
+
+          {/* Progress */}
+          <div style={{
+            backgroundColor: 'white',
+            padding: '16px 20px',
+            borderBottom: '1px solid #e2e8f0',
+          }}>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              marginBottom: '10px',
+              fontSize: '17px',
+              color: '#718096',
+            }}>
+              <span>Section {currentSection + 1} of {sections.length}</span>
+              <span>{progress}% complete</span>
+            </div>
+            <div style={{
+              height: '6px',
+              backgroundColor: '#e2e8f0',
+              borderRadius: '3px',
+              overflow: 'hidden',
+            }}>
+              <div style={{
+                height: '100%',
+                width: `${progress}%`,
+                backgroundColor: colors.primary,
+                borderRadius: '3px',
+                transition: 'width 0.3s ease',
+              }} />
+            </div>
+
+            {/* Section Pills */}
+            <div style={{
+              display: 'flex',
+              gap: '6px',
+              marginTop: '14px',
+              overflowX: 'auto',
+              paddingBottom: '4px',
+            }}>
+              {sections.map((section, index) => (
+                <button
+                  key={section.id}
+                  onClick={() => setCurrentSection(index)}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '0',
+                    border: 'none',
+                    backgroundColor: index === currentSection
+                      ? colors.primary
+                      : index < currentSection
+                        ? '#c6f6d5'
+                        : '#e2e8f0',
+                    color: index === currentSection
+                      ? 'white'
+                      : index < currentSection
+                        ? '#276749'
+                        : '#718096',
+                    fontSize: '11px',
+                    fontWeight: '500',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  <span>{section.icon}</span>
+                  <span>{section.title}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Main Content */}
+          <main style={{
+            maxWidth: '720px',
+            margin: '0 auto',
+            padding: '24px 16px',
+          }}>
+            <div style={{
+              backgroundColor: 'white',
+              borderRadius: '0',
+              padding: '28px 24px',
+              boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
+            }}>
+              {renderSection()}
+              {currentSection < sections.length - 1 && <NavigationButtons />}
+            </div>
+          </main>
+
+          {/* Footer */}
+          <footer style={{
+            textAlign: 'center',
+            padding: '20px',
+            color: '#a0aec0',
+            fontSize: '17px',
+          }}>
+            © 2026 Capulet Communications Inc.
+          </footer>
+        </div>
+      );
+    };
+
+    ReactDOM.render(<KSMSelfAssessment />, document.getElementById('root'));
+  </script>
+</body>
+</html>
